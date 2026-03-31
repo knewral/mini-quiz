@@ -39,23 +39,23 @@ python -m pytest test_spec.py -v
 
 ---
 
-## V0 → V1 Changelog
+## V0 -> V1 Changelog
 
 | | V0 | V1 |
 |--|----|----|
-| `ask` | "not implemented" mesajı | Tam çalışıyor, case-insensitive karşılaştırma |
-| `delete` | "not implemented" mesajı | Tam çalışıyor, ID'ler korunuyor |
-| `list` | Ham dosya içeriği (formatsız) | SPEC formatı: `[1] soru → cevap (tarih)` |
-| Tarih | Sabit `"2026-03-16"` string | `datetime.date.today()` ile gerçek tarih |
-| ID hesabı | `satır_sayısı + 1` (silme sonrası hatalı) | `max(mevcut_idler) + 1` (her zaman doğru) |
+| `ask` | "not implemented" message | Fully working, case-insensitive comparison |
+| `delete` | "not implemented" message | Fully working, IDs preserved |
+| `list` | Raw file contents (unformatted) | SPEC format: `[1] question -> answer (date)` |
+| Date | Hardcoded "2026-03-16" string | Dynamic via datetime.date.today() |
+| ID logic | line_count + 1 (breaks after delete) | max(existing_ids) + 1 (always correct) |
 
-**V1 Görev Listesi (kodun başında da mevcut):**
-- [TASK-1] `ask` komutu implement edildi
-- [TASK-2] `delete` komutu implement edildi  
-- [TASK-3] `list` çıktısı SPEC formatına getirildi
-- [TASK-4] Tarih `datetime` ile dinamik hale getirildi
-- [TASK-5] ID hesabı `max+1` mantığına çevrildi
+**V1 Task List (also listed at top of source code):**
+- [TASK-1] ask command implemented
+- [TASK-2] delete command implemented
+- [TASK-3] list output updated to SPEC format
+- [TASK-4] Date is now dynamic via datetime
+- [TASK-5] ID logic changed to max + 1
 
 ## Author
 
-Mücahid Umut Aydın (251478071)
+Mucahid Umut Aydin (251478071)
