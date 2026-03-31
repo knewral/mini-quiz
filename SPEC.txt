@@ -1,0 +1,125 @@
+PROJECT: mini-quiz
+AUTHOR: Mücahid Umut Aydın (251478071)
+VERSION: v1 (updated)
+DATE: 2026-03-31
+
+========================================
+OVERVIEW
+========================================
+
+mini-quiz is a command-line quiz application.
+It stores questions and answers in a plain text file and supports
+adding questions, taking quizzes, viewing results, and deleting questions.
+
+All data is persisted in a directory called .miniquiz/
+in the current working directory.
+
+========================================
+COMMANDS
+========================================
+
+--- init ---
+Usage: python miniquiz.py init
+Creates a .miniquiz/ directory and an empty questions.dat file.
+If .miniquiz/ already exists, print "Already initialized" and exit.
+
+--- add ---
+Usage: python miniquiz.py add "What is the capital of France?" "Paris"
+Appends a new question to questions.dat.
+Each question has: id (auto-increment), question, answer, created_date.
+The created_date is set to the current date (YYYY-MM-DD) at the time of adding.
+The id is determined by finding the current maximum id and adding 1.
+This ensures correct id assignment even after deletions (no gaps in new ids).
+Prints "Added question #<id>: <question>"
+If question or answer argument is missing, prints:
+  "Usage: python miniquiz.py add <question> <answer>"
+
+--- list ---
+Usage: python miniquiz.py list
+Prints all questions with their IDs, one per line:
+  [1] What is the capital of France? → Paris (2026-03-31)
+  [2] What is 2 + 2? → 4 (2026-03-31)
+If no questions exist, prints "No questions found."
+If .miniquiz/ does not exist, prints "Not initialized. Run: python miniquiz.py init"
+
+--- ask ---
+Usage: python miniquiz.py ask 1
+Displays the question for the given ID and prompts the user for an answer.
+  Question #1: What is the capital of France?
+  Your answer: <user types here>
+If the user's answer matches the stored answer (case-insensitive):
+  Prints "Correct! The answer is: Paris"
+If the user's answer does not match:
+  Prints "Wrong! The correct answer is: Paris"
+If the question does not exist, prints "Question #1 not found."
+If the ID argument is missing, prints "Usage: python miniquiz.py ask <id>"
+If .miniquiz/ does not exist, prints "Not initialized. Run: python miniquiz.py init"
+Answer comparison is case-insensitive: "paris", "PARIS", "Paris" are all accepted.
+
+--- delete ---
+Usage: python miniquiz.py delete 1
+Removes question #1 from questions.dat.
+Prints "Deleted question #1."
+If the question does not exist, prints "Question #1 not found."
+If the ID argument is missing, prints "Usage: python miniquiz.py delete <id>"
+If .miniquiz/ does not exist, prints "Not initialized. Run: python miniquiz.py init"
+After deletion, remaining questions keep their original IDs (IDs are never reassigned).
+
+========================================
+DATA FORMAT
+========================================
+
+File: .miniquiz/questions.dat
+Format: One question per line, fields separated by |
+Example:
+1|What is the capital of France?|Paris|2026-03-31
+2|What is 2 + 2?|4|2026-03-31
+
+Notes:
+- Empty lines in questions.dat are ignored by all commands.
+- The date field uses ISO 8601 format: YYYY-MM-DD.
+- After a deletion, id gaps are allowed and expected (e.g. 1, 3, 4 with 2 missing).
+- New questions always receive max(existing_ids) + 1, not just line_count + 1.
+  This is important: if id 3 exists after deleting ids 1 and 2, the next id is 4.
+
+========================================
+ERROR HANDLING
+========================================
+
+- Running any command before "init":
+    print "Not initialized. Run: python miniquiz.py init"
+- Invalid command:
+    print "Unknown command: <command>"
+- Missing arguments for add:
+    print "Usage: python miniquiz.py add <question> <answer>"
+- Missing argument for ask or delete:
+    print "Usage: python miniquiz.py <command> <id>"
+- No arguments given at all:
+    print "Usage: python miniquiz.py <command> [args]"
+- Non-existent question ID for ask or delete:
+    print "Question #<id> not found."
+
+========================================
+BEHAVIOR NOTES
+========================================
+
+- Question IDs start at 1 and auto-increment for each new question added.
+- IDs are never reassigned after deletion; gaps are allowed (e.g. 1, 3, 4).
+- New question id = max(existing ids) + 1, NOT line count + 1.
+  This prevents id collisions after deletions.
+- Answer matching for the ask command is always case-insensitive.
+- The questions.dat file must not be modified by any command other than add and delete.
+- The created_date field is set to the current date (YYYY-MM-DD) at the time of adding.
+  It uses the system date dynamically (datetime.date.today()), not a hardcoded value.
+- Empty lines in questions.dat are skipped during read operations.
+
+========================================
+CHANGELOG
+========================================
+
+v1 (2026-03-31):
+  - ask command: fully implemented with case-insensitive comparison
+  - delete command: fully implemented, preserves other question IDs
+  - list command: output now follows SPEC format [id] question → answer (date)
+  - add command: date is now dynamic (datetime.date.today()) instead of hardcoded
+  - add command: id calculation changed to max(existing_ids)+1 for correctness after deletions
