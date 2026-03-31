@@ -1,28 +1,28 @@
-# Bu dosya miniquiz.py olarak calistirilmalidir.
-# Kullanim: python miniquiz.py <komut> [argümanlar]
-# Testler:  python -m pytest test_spec.py -v
+# Run this file as miniquiz.py
+# Usage: python miniquiz.py <command> [args]
+# Tests: python -m pytest test_spec.py -v
 
 """
-mini-quiz v1 — Tam implementasyon
-Ogrenci: Umut Aydin (251478071)
+mini-quiz v1 - Full implementation
+Student: Umut Aydin (251478071)
 
-V1 Gorev Listesi (V0'a gore eklenenler):
-  [TASK-1] ask komutu implemente edildi
-           - Dogru/yanlis cevap kontrolu
-           - Buyuk/kucuk harf duyarsiz karsilastirma (case-insensitive)
-           - Olmayan ID icin hata mesaji
-  [TASK-2] delete komutu implemente edildi
-           - Ilgili satiri dosyadan kaldirir, diger ID'ler degismez
-           - Olmayan ID icin hata mesaji
-  [TASK-3] list komutu SPEC formatina uygun hale getirildi
-           - Eski: ham dosya icerigi
-           - Yeni: [1] soru → cevap (tarih)
-  [TASK-4] Tarih dinamik hale getirildi
-           - Eski: sabit "2026-03-16" string
-           - Yeni: datetime.date.today() ile gercek tarih
-  [TASK-5] ID hesaplama mantiği duzeltildi
-           - Eski: satir_sayisi + 1  (silme sonrasi ID catismasi)
-           - Yeni: max(mevcut_idler) + 1  (her zaman dogru)
+V1 Task List (changes from V0):
+  [TASK-1] ask command implemented
+           - Correct/wrong answer feedback
+           - Case-insensitive comparison
+           - Error message for nonexistent ID
+  [TASK-2] delete command implemented
+           - Removes line from file, other IDs unchanged
+           - Error message for nonexistent ID
+  [TASK-3] list command updated to match SPEC format
+           - Before: raw file contents
+           - After: [1] question -> answer (date)
+  [TASK-4] Date is now dynamic
+           - Before: hardcoded "2026-03-16" string
+           - After: datetime.date.today()
+  [TASK-5] ID calculation fixed
+           - Before: line_count + 1 (causes collision after delete)
+           - After: max(existing_ids) + 1 (always correct)
 """
 
 import sys
@@ -32,10 +32,10 @@ import datetime
 
 def _read_lines():
     """
-    questions.dat dosyasini okur ve gecerli satirlari liste olarak dondurur.
-    Her eleman [id, soru, cevap, tarih] seklinde bir listedir.
-    Bos satirlar ve bozuk veri satirlari atlanir.
-    split("|", 3) kullanilarak soru metninde | karakteri olsa bile dogru calisir.
+    Reads questions.dat and returns a list of valid entries.
+    Each entry is a list: [id, question, answer, date].
+    Empty lines and malformed lines are skipped.
+    Uses split("|", 3) so questions containing | are handled correctly.
     """
     f = open(".miniquiz/questions.dat", "r")
     raw = f.readlines()
@@ -54,8 +54,8 @@ def _read_lines():
 
 def _write_lines(lines_as_parts):
     """
-    Verilen parca listesini questions.dat'a yazar.
-    Her eleman [id, soru, cevap, tarih] formatindadir.
+    Writes the given list of entries back to questions.dat.
+    Each entry must be a list: [id, question, answer, date].
     """
     f = open(".miniquiz/questions.dat", "w")
     for parts in lines_as_parts:
@@ -65,8 +65,8 @@ def _write_lines(lines_as_parts):
 
 def _check_init():
     """
-    .miniquiz dizininin var olup olmadigini kontrol eder.
-    Yoksa hata mesajini dondurur, varsa None dondurur.
+    Checks whether .miniquiz directory exists.
+    Returns error message string if not initialized, None otherwise.
     """
     if not os.path.exists(".miniquiz"):
         return "Not initialized. Run: python miniquiz.py init"
@@ -75,8 +75,8 @@ def _check_init():
 
 def initialize():
     """
-    .miniquiz/ dizinini ve bos questions.dat dosyasini olusturur.
-    Dizin zaten varsa 'Already initialized' mesaji dondurur.
+    Creates .miniquiz/ directory and an empty questions.dat file.
+    Returns 'Already initialized' if directory already exists.
     """
     if os.path.exists(".miniquiz"):
         return "Already initialized"
@@ -88,9 +88,9 @@ def initialize():
 
 def add_question(question, answer):
     """
-    Yeni bir soru-cevap cifti ekler.
-    ID: mevcut en buyuk ID + 1 (silme sonrasi bile dogru calisir).
-    Tarih: datetime.date.today() ile gercek sistem tarihi.
+    Adds a new question-answer pair to questions.dat.
+    ID is calculated as max(existing_ids) + 1 (correct even after deletions).
+    Date is set using datetime.date.today().
     """
     err = _check_init()
     if err:
@@ -116,9 +116,8 @@ def add_question(question, answer):
 
 def list_questions():
     """
-    Tum sorulari SPEC formatinda ekrana yazdirir.
-    Format: [id] soru metni → cevap (tarih)
-    Hic soru yoksa 'No questions found.' dondurur.
+    Prints all questions in SPEC format: [id] question -> answer (date)
+    Returns 'No questions found.' if the file is empty.
     """
     err = _check_init()
     if err:
@@ -141,11 +140,11 @@ def list_questions():
 
 def ask_question(question_id):
     """
-    Verilen ID'ye ait soruyu gosterir, kullanicidan cevap ister.
-    Karsilastirma buyuk/kucuk harf duyarsizdir (case-insensitive).
-    Dogru: 'Correct! The answer is: <cevap>'
-    Yanlis: 'Wrong! The correct answer is: <cevap>'
-    Bulunamazsa: 'Question #<id> not found.'
+    Displays the question for the given ID and prompts the user for an answer.
+    Comparison is case-insensitive.
+    Correct: 'Correct! The answer is: <answer>'
+    Wrong:   'Wrong! The correct answer is: <answer>'
+    Not found: 'Question #<id> not found.'
     """
     err = _check_init()
     if err:
@@ -175,9 +174,9 @@ def ask_question(question_id):
 
 def delete_question(question_id):
     """
-    Verilen ID'ye sahip soruyu questions.dat'tan siler.
-    Diger sorularin ID'leri degismez (bosluklar korunur).
-    Bulunamazsa: 'Question #<id> not found.'
+    Removes the question with the given ID from questions.dat.
+    Other questions keep their original IDs (gaps are preserved).
+    Not found: 'Question #<id> not found.'
     """
     err = _check_init()
     if err:
@@ -202,7 +201,7 @@ def delete_question(question_id):
     return "Deleted question #" + str(question_id) + "."
 
 
-# ─── Ana Program ───────────────────────────────────────────────────────────────
+# --- Main Program ---
 
 if len(sys.argv) < 2:
     print("Usage: python miniquiz.py <command> [args]")
